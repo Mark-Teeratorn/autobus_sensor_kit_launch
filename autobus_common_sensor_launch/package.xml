@@ -10,7 +10,9 @@
 
   <buildtool_depend>ament_cmake_auto</buildtool_depend>
 
+  <exec_depend>autoware_livox_tag_filter</exec_depend>
   <exec_depend>autoware_velodyne_monitor</exec_depend>
+  <exec_depend>livox_ros_driver2</exec_depend>
   <exec_depend>nebula_sensor_driver</exec_depend>
 
   <test_depend>ament_lint_auto</test_depend>

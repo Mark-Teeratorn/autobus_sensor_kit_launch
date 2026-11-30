@@ -82,7 +82,28 @@ sensor_kit_base_link:
     z: 1.492
     roll: 0.0
     pitch: 0.1745
-    yaw: 3.14159  
+    yaw: 3.14159
+  # Livox Mid-360, mounted upside down (roll 180), +X facing rearward (yaw 180).
+  # Tape-measured: 1.34 m high (sensor frame; mount is +0.0377 because the
+  # livox_horizon_macro scan offset points down when inverted), 0.16 m behind the
+  # rear axle; y from vehicle half-width, confirmed by lidar-lidar overlap.
+  # Not a calibration result yet (see autoware-documentation calibrating-sensors).
+  # The Livox driver applies these poses itself: keep extrinsic_parameter in
+  # autobus_common_sensor_launch/config/livox_mid360_config.json in sync.
+  livox_rear_left_base_link:
+    x: -0.16
+    y: 0.38
+    z: 1.3777
+    roll: 3.14159265
+    pitch: 0.0
+    yaw: 3.14159265
+  livox_rear_right_base_link:
+    x: -0.16
+    y: -0.38
+    z: 1.3777
+    roll: 3.14159265
+    pitch: 0.0
+    yaw: 3.14159265
   gnss_link:
     x: -0.104
     y: 0.14

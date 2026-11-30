@@ -12,10 +12,13 @@
     synchronized_pointcloud_postfix: pointcloud
     input_twist_topic_type: twist
     input_topics: [
-      "/sensing/lidar/top/pointcloud_before_sync"
+      "/sensing/lidar/top/pointcloud_before_sync",
+      "/sensing/lidar/rear_left/pointcloud_before_sync",
+      "/sensing/lidar/rear_right/pointcloud_before_sync"
     ]
     output_frame: base_link
+    # Velodyne + 2x Livox are not hardware time-synchronized, so per
+    # concatenate-data.md use naive (advanced needs PTP-synced lidars and
+    # measured lidar_timestamp_offsets).
     matching_strategy:
-      type: advanced
-      lidar_timestamp_offsets: [0.0]
-      lidar_timestamp_noise_window: [0.1]
+      type: naive

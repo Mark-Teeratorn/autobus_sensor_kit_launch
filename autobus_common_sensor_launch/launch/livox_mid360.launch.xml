@@ -1,0 +1,51 @@
+<launch>
+  <!-- Params -->
+  <arg name="launch_driver" default="true"/>
+  <arg name="user_config_path" default="$(find-pkg-share autobus_common_sensor_launch)/config/livox_mid360_config.json"/>
+  <arg name="publish_freq" default="10.0"/>
+  <arg name="container_name" default="pointcloud_container"/>
+  <arg name="vehicle_mirror_param_file"/>
+
+  <!-- One driver for every Mid-360 on this NIC (livox_ros_driver2 README, item 3);
+       separate driver processes are only for multi-NIC hosts and otherwise fight
+       over the lidars. multi_topic=1 gives one topic per lidar:
+       livox/lidar_<ip with underscores>.
+
+       The driver applies each lidar's extrinsic_parameter from the JSON and
+       publishes points already in sensor_kit_base_link, because it can only stamp
+       a single frame_id. Those extrinsics must stay equal to the TF of
+       livox_rear_left / livox_rear_right built from sensor_kit_calibration.yaml
+       (JSON: x/y/z in mm, roll/pitch/yaw in degrees). -->
+  <node pkg="livox_ros_driver2" exec="livox_ros_driver2_node" name="livox_lidar_publisher"
+        output="log" if="$(var launch_driver)">
+    <param name="xfer_format" value="0"/>
+    <param name="multi_topic" value="1"/>
+    <param name="data_src" value="0"/>
+    <param name="publish_freq" value="$(var publish_freq)"/>
+    <param name="output_data_type" value="0"/>
+    <param name="frame_id" value="sensor_kit_base_link"/>
+    <param name="user_config_path" value="$(var user_config_path)"/>
+    <param name="lvx_file_path" value="/home/livox/livox_test.lvx"/>
+    <param name="cmdline_input_bd_code" value="livox0000000001"/>
+  </node>
+
+  <!-- Strip Livox tag-based noise before concatenation. Not using the package's
+       own launch file: its default param file sets ignore_tags: [], which rcl
+       can't type and crashes the node; the node now defaults ignore_tags to
+       an empty vector instead (see livox_tag_filter_node.cpp). -->
+  <node pkg="autoware_livox_tag_filter" exec="autoware_livox_tag_filter_node" name="livox_tag_filter_rear_left" output="log">
+    <remap from="input" to="livox/lidar_192_168_1_202"/>
+    <remap from="output" to="rear_left/tag_filtered/pointcloud"/>
+  </node>
+  <node pkg="autoware_livox_tag_filter" exec="autoware_livox_tag_filter_node" name="livox_tag_filter_rear_right" output="log">
+    <remap from="input" to="livox/lidar_192_168_1_203"/>
+    <remap from="output" to="rear_right/tag_filtered/pointcloud"/>
+  </node>
+
+  <!-- Remove points on the vehicle body / mirrors, per lidar; outputs
+       <rear_left|rear_right>/pointcloud_before_sync for concatenation -->
+  <include file="$(find-pkg-share autobus_common_sensor_launch)/launch/livox_preprocessor.launch.py">
+    <arg name="container_name" value="$(var container_name)"/>
+    <arg name="vehicle_mirror_param_file" value="$(var vehicle_mirror_param_file)"/>
+  </include>
+</launch>

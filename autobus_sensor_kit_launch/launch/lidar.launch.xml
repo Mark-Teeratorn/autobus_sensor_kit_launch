@@ -23,6 +23,9 @@
         <arg name="launch_driver" value="$(var launch_driver)"/>
         <arg name="vehicle_mirror_param_file" value="$(var vehicle_mirror_param_file)"/>
         <arg name="container_name" value="$(var pointcloud_container_name)"/>
+        <!-- Keep false: true makes nebula write host_ip (0.0.0.0 here) into the
+             sensor's data destination (currently 255.255.255.255) and stops the
+             stream. Set RPM (600 = 10 Hz) via http://192.168.1.201 instead. -->
         <arg name="setup_sensor" value="false"/>
       </include>
     </group>
@@ -48,12 +51,19 @@
     </group>
     -->
 
-    <!-- Single lidar relay: bypass concatenate_data, direct remap to expected topic -->
+    <!-- Livox Mid-360 rear_left (192.168.1.202) + rear_right (192.168.1.203), one driver -->
+    <include file="$(find-pkg-share autobus_common_sensor_launch)/launch/livox_mid360.launch.xml">
+      <arg name="launch_driver" value="$(var launch_driver)"/>
+      <arg name="container_name" value="$(var pointcloud_container_name)"/>
+      <arg name="vehicle_mirror_param_file" value="$(var vehicle_mirror_param_file)"/>
+    </include>
+
+    <!-- Single lidar relay — superseded by real concatenation now that rear_left/rear_right are wired in -->
+    <!--
     <node pkg="topic_tools" exec="relay" name="pointcloud_relay" output="screen"
           args="/sensing/lidar/top/mirror_cropped/pointcloud_ex /sensing/lidar/concatenated/pointcloud"/>
+    -->
 
-    <!-- Multi lidar preprocessor — disabled for single lidar, re-enable when adding rear -->
-    <!--
     <include file="$(find-pkg-share autobus_sensor_kit_launch)/launch/pointcloud_preprocessor.launch.py">
       <arg name="base_frame" value="base_link"/>
       <arg name="use_intra_process" value="true"/>
@@ -61,7 +71,6 @@
       <arg name="use_concat_filter" value="$(var use_concat_filter)"/>
       <arg name="pointcloud_container_name" value="$(var pointcloud_container_name)"/>
     </include>
-    -->
 
   </group>
 </launch>

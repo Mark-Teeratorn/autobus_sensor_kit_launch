@@ -1,0 +1,24 @@
+<launch>
+  <!-- Lidar-only bring-up for checking the sensing pipeline without the full
+       Autoware stack: shared pointcloud_container + robot_state_publisher (TF
+       from the URDF) + the sensing component under /sensing.
+       Running autobus_sensor_kit_launch/sensing.launch.xml on its own is NOT
+       equivalent: it has no /sensing namespace and no pointcloud_container. -->
+  <include file="$(find-pkg-share autobus_autoware_launch)/launch/pointcloud_container.launch.py">
+    <arg name="use_multithread" value="true"/>
+    <arg name="container_name" value="pointcloud_container"/>
+  </include>
+
+  <include file="$(find-pkg-share tier4_vehicle_launch)/launch/vehicle.launch.xml">
+    <arg name="vehicle_model" value="autobus_vehicle"/>
+    <arg name="sensor_model" value="autobus_sensor_kit"/>
+    <arg name="launch_vehicle_interface" value="false"/>
+  </include>
+
+  <include file="$(find-pkg-share autobus_autoware_launch)/launch/components/tier4_sensing_component.launch.xml">
+    <arg name="launch_pointcloud_container" value="false"/>
+    <arg name="pointcloud_container_name" value="pointcloud_container"/>
+    <arg name="sensor_model" value="autobus_sensor_kit"/>
+    <arg name="vehicle_model" value="autobus_vehicle"/>
+  </include>
+</launch>
